@@ -204,7 +204,7 @@ def _gercek_hizda_oynat(seritler, serit, kanal, kare_hizi, toplam):
         etki.keyframe_insert("speed_frame_number", frame=1 + k)
 
 
-def olustur(ust, alt, cikti, yazi_ust, yazi_alt, boy=BOY, not_metni=""):
+def olustur(ust, alt, cikti, yazi_ust, yazi_alt, boy=BOY, not_metni="", gecici=None):
     """Karşılaştırma videosunu açık sahnenin video düzenleyicisinde kurar ve MP4 olarak yazar."""
     ust, alt, cikti = (Path(yol).resolve() for yol in (ust, alt, cikti))
     boy = boy // 2 * 2      # H.264 yuv420p çift sayı ister
@@ -243,7 +243,7 @@ def olustur(ust, alt, cikti, yazi_ust, yazi_alt, boy=BOY, not_metni=""):
         lambda sahne, _: print(f"ILERLEME {sahne.frame_current / toplam:.2f}", flush=True))
 
     # Yarım kalan bir işlem eski çıktıyı bozmasın diye video önce geçici klasöre yazılır.
-    with tempfile.TemporaryDirectory(ignore_cleanup_errors=True) as gecici:
+    with tempfile.TemporaryDirectory(dir=gecici, ignore_cleanup_errors=True) as gecici:
         cerceve = Path(gecici, "cerceve.png")
         _png_yaz(cerceve_ciz(pencereler, boy, not_metni), cerceve)
         serit = seritler.new_image("Çerçeve", str(cerceve), 5, 1, fit_method='ORIGINAL')
@@ -271,6 +271,7 @@ def _komut_satiri():
     secenekler.add_argument("--yazi_alt", default="Blender (3B Modelleme ve İskeletlendirme)")
     secenekler.add_argument("--boy", type=int, default=BOY)
     secenekler.add_argument("--not_metni", default="")
+    secenekler.add_argument("--gecici", help="yarım videonun yazılacağı klasör")
     ayrac = sys.argv.index("--") if "--" in sys.argv else len(sys.argv)
     olustur(**vars(secenekler.parse_args(sys.argv[ayrac + 1:])))
 

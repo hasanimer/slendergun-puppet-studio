@@ -6,6 +6,7 @@ import re
 import shutil
 import tempfile
 import time
+import traceback
 import zipfile
 from pathlib import Path
 
@@ -19,6 +20,7 @@ from mathutils import Matrix, Vector
 from . import cozum, istem, manken, surec, vertex_islem
 
 BURASI = Path(__file__).parent
+VIDEO_UZANTI = "*.mp4;*.mov;*.m4v;*.webm;*.mkv;*.avi"
 FOTO_UZANTI = "*.png;*.jpg;*.jpeg;*.webp;*.bmp;*.tif;*.tiff"
 KAMERA_YUKSEK = 1.45
 
@@ -34,6 +36,9 @@ def tercih(baglam):
 
 def fps(sahne):
     return sahne.render.fps
+
+
+MESGUL = "Başka bir iş sürüyor. Bitmesini bekleyin ya da durdurun."
 
 
 def aktif_kukla(baglam):
@@ -344,7 +349,7 @@ class KUKLA_OT_algila(bpy.types.Operator):
 
         surec.baslat("Kişiler aranıyor", [surec.python_yolu(), "-I", BURASI / "algila_islem.py", "--girdi", gecici / "foto.npy",
                                           "--cikti", gecici / "sonuc.json", "--modeller", BURASI / "varlik" / "modeller",
-                                          "--paket", kutuphane()], bitti)
+                                          "--paket", kutuphane()], bitti, gecici=gecici)
         return {"FINISHED"}
 
 
@@ -718,9 +723,99 @@ class KUKLA_OT_canli(bpy.types.Operator):
         if sonuc == {"FINISHED"}:       # üstüne kayıt yapılan hazır hareket artık istemde adıyla anılmasın
             kanal = "kol" + self.ad[-2:] if self.konum_mu else "bas"
             uzeri = manken.cakisanlar(self.isk, kanal, self.ilk_kare, self.kare)
-            manken.hareketleri_yaz(self.isk, [h for h in manken.hareketler(self.isk) if h not in uzeri])
+            manken.hareketleri_yaz(self.isk, [h for h in manken.hareketler(self.isk) if h not in uzeri or h[0] in manken.VIDEO.values()])
         baglam.scene.frame_set(self.ilk_kare if sonuc == {"CANCELLED"} else self.kare)
         return sonuc
+
+
+class KUKLA_OT_video(bpy.types.Operator, ImportHelper):
+    """Bir videodaki kişinin baş ve yüz hareketini seçili mankene aktar. Zaman çizgisindeki kareden başlar.
+Video bilgisayarınızda okunur, hiçbir yere gönderilmez"""
+    bl_idname = "kukla.video"
+    bl_label = "Videodan aktar"
+    filter_glob: StringProperty(default=VIDEO_UZANTI, options={"HIDDEN"})
+    bas: FloatProperty(name="Videoda başlangıç (sn)", description="Videonun başındaki bu kadar saniye atlanır", default=0, min=0,
+                       soft_max=60, step=10, precision=1)
+    yon: EnumProperty(name="Baş yönü", items=[
+        ("DURUS", "Şimdiki duruştan", "Manken şimdiki duruşundan başlar, videodaki kişi ne kadar dönerse o kadar döner"),
+        ("AYNEN", "Videodaki gibi", "Videodaki kişi kameraya bakınca manken de kameraya bakar")])
+    ayna: BoolProperty(name="Sağı solu çevir", description="Video ayna gibi çekilmişse ya da manken öteki yana dönsün istiyorsanız açın")
+
+    @classmethod
+    def poll(cls, baglam):
+        return aktif_kukla(baglam) is not None and not surec.calisan()
+
+    def draw(self, baglam):
+        y = self.layout
+        y.prop(self, "bas")
+        y.label(text="Baş yönü")
+        y.prop(self, "yon", text="")
+        y.prop(self, "ayna")
+
+    def engel(self, baglam):
+        """Aktarmaya engel bir durum varsa iletisi. Dosya penceresi açıkken sahne değişebilir: onaylanınca yeniden bakılır."""
+        sahne = baglam.scene
+        if surec.calisan():
+            return MESGUL
+        if aktif_kukla(baglam) not in manken.kuklalar(sahne):
+            return "Önce bir manken seçin."
+        if not sahne.camera:
+            return "Sahnede kamera yok."
+        if sahne.frame_end - max(sahne.frame_current, sahne.frame_start) + 1 < fps(sahne) / 2:
+            return "Zaman çizgisinde yer kalmadı. Hareketin başlayacağı daha önceki bir kareye gidin."
+
+    def invoke(self, baglam, olay):
+        engel = self.engel(baglam)
+        if engel:
+            self.report({"ERROR"}, engel)
+            return {"CANCELLED"}
+        return ImportHelper.invoke(self, baglam, olay)
+
+    def execute(self, baglam):
+        sahne, a, isk = baglam.scene, ayar(baglam), aktif_kukla(baglam)
+        engel = self.engel(baglam) or (None if Path(self.filepath).is_file() else "Video bulunamadı.")
+        if engel:
+            self.report({"ERROR"}, engel)
+            return {"CANCELLED"}
+        duraksat(baglam)
+        f, ilk = fps(sahne), max(sahne.frame_current, sahne.frame_start)
+        adet = sahne.frame_end - ilk + 1
+        gecici, sahne_adi, kisi, aynen = Path(tempfile.mkdtemp(prefix="kukla_")), sahne.name, isk.name, self.yon == "AYNEN"
+        a.durum = ""
+
+        def bitti(kod, hata):
+            s = bpy.data.scenes.get(sahne_adi)
+            try:
+                if not s or kod:
+                    s and setattr(s.kukla, "durum", hata or "Videodan hareket okunamadı.")
+                    return
+                isk = next((o for o in manken.kuklalar(s) if o.name == kisi), None)
+                if not isk or not s.camera or bpy.context.scene != s or fps(s) != f:
+                    s.kukla.durum = "Bu sırada manken, sahne ya da kare hızı değişti. Videoyu yeniden aktarın."
+                    return
+                duraksat(bpy.context)
+                duzenlemeden_cik(bpy.context)
+                veri = json.loads((gecici / "yuz.json").read_text(encoding="utf-8"))
+                try:
+                    son = manken.videodan(s, isk, ilk, veri, aynen)
+                except Exception:
+                    traceback.print_exc()
+                    s.kukla.durum = "Hareket mankene aktarılamadı. Yarım kaldıysa Ctrl+Z ile geri alın."
+                    bpy.ops.ed.undo_push(message="Videodan aktar")
+                    return
+                s.frame_set(ilk)
+                saniye = f"{(son - ilk) / f:.1f}".replace(".", ",")
+                s.kukla.durum = f"{kisi}: videodan {saniye} saniyelik hareket aktarıldı." + (
+                    f" Yüz videonun %{round(100 - 100 * veri['gorulen'])} kadarında iyi görünmedi, oraları kontrol edin." if veri["gorulen"] < .75 else "")
+                bpy.ops.ed.undo_push(message="Videodan aktar")
+            finally:
+                shutil.rmtree(gecici, ignore_errors=True)
+
+        komut = [bpy.app.binary_path, "-b", "--factory-startup", "--python-exit-code", "1", "--python", BURASI / "video_islem.py", "--",
+                 "--girdi", self.filepath, "--cikti", gecici / "yuz.json", "--modeller", BURASI / "varlik" / "modeller",
+                 "--paket", kutuphane(), "--bas", round(self.bas, 3), "--fps", f, "--adet", adet]
+        surec.baslat("Videodaki hareket okunuyor", komut + ["--ayna"] * self.ayna, bitti, gecici=gecici)
+        return {"FINISHED"}
 
 
 # ------------------------------------------------------------------ 4. Kling paketi
@@ -779,7 +874,7 @@ def hareket_ciz(gecici, bitti, *olcu):
     bpy.ops.wm.save_as_mainfile(filepath=str(gecici / "sahne.blend"), copy=True, compress=False)
     surec.baslat("Hareket videosu çiziliyor", [bpy.app.binary_path, "-b", "--factory-startup", gecici / "sahne.blend",
                                                "--python-exit-code", "1", "--python", BURASI / "ciz_islem.py", "--",
-                                               gecici / "hareket.mp4", *olcu], bitti)
+                                               gecici / "hareket.mp4", *olcu], bitti, gecici=gecici)
 
 
 class KUKLA_OT_paket(bpy.types.Operator):
@@ -1020,7 +1115,7 @@ class KUKLA_OT_karsilastir(bpy.types.Operator, ImportHelper):
     """Kling'den indirdiğiniz videoyu seçin; Blender görüntüsüyle alt alta birleştirilir"""
     bl_idname = "kukla.karsilastir"
     bl_label = "Kling sonucunu seç"
-    filter_glob: StringProperty(default="*.mp4;*.mov;*.webm;*.mkv", options={"HIDDEN"})
+    filter_glob: StringProperty(default=VIDEO_UZANTI, options={"HIDDEN"})
 
     @classmethod
     def poll(cls, baglam):
@@ -1028,9 +1123,12 @@ class KUKLA_OT_karsilastir(bpy.types.Operator, ImportHelper):
 
     def execute(self, baglam):
         a, ust = ayar(baglam), Path(self.filepath)
-        if not ust.is_file() or not any(gorunumler(baglam)):
-            self.report({"ERROR"}, "Önce bir 3B görünüm açın." if ust.is_file() else "Video bulunamadı.")
-            return {"CANCELLED"}
+        for engel, ileti in ((surec.calisan(), MESGUL), (not ust.is_file(), "Video bulunamadı."),
+                             (not manken.kuklalar(baglam.scene), "Önce bir manken ekleyin."),
+                             (not any(gorunumler(baglam)), "Önce bir 3B görünüm açın.")):
+            if engel:
+                self.report({"ERROR"}, ileti)
+                return {"CANCELLED"}
         duraksat(baglam)
         duzenlemeden_cik(baglam)
         try:
@@ -1040,10 +1138,11 @@ class KUKLA_OT_karsilastir(bpy.types.Operator, ImportHelper):
         except (OSError, RuntimeError) as e:
             self.report({"ERROR"}, f"Blender görüntüsü çizilemedi: {e}")
             return {"CANCELLED"}
-        sahne_adi = baglam.scene.name
+        sahne_adi, gecici = baglam.scene.name, tempfile.mkdtemp(prefix="kukla_")
         a.durum = ""
 
         def bitti(kod, hata):
+            shutil.rmtree(gecici, ignore_errors=True)
             s = bpy.data.scenes.get(sahne_adi)
             if s:
                 s.kukla.sonuc = str(cikti) if not kod else s.kukla.sonuc
@@ -1051,10 +1150,10 @@ class KUKLA_OT_karsilastir(bpy.types.Operator, ImportHelper):
 
         komut = [bpy.app.binary_path, "-b", "--factory-startup", "--python-exit-code", "1", "--python", BURASI / "karsilastirma.py",
                  "--", "--ust", ust, "--alt", klasor / "blender_gorunumu.mp4", "--yazi_ust", a.yazi_ust, "--yazi_alt", a.yazi_alt,
-                 "--cikti", cikti]
+                 "--cikti", cikti, "--gecici", gecici]
         if a.yz_notu:
             komut += ["--not_metni", "Üst görüntü yapay zekâ ile üretilmiştir."]
-        surec.baslat("Karşılaştırma hazırlanıyor", komut, bitti)
+        surec.baslat("Karşılaştırma hazırlanıyor", komut, bitti, gecici=gecici)
         return {"FINISHED"}
 
 
@@ -1206,8 +1305,8 @@ def bas_yaz(isk, deger):
 
 
 SINIFLAR = (KuklaTercih, KuklaAyar, KUKLA_OT_foto, KUKLA_OT_algila, KUKLA_OT_ekle, KUKLA_OT_sil, KUKLA_OT_sec, KUKLA_OT_tasi,
-            KUKLA_OT_derinlik, KUKLA_OT_hareket, KUKLA_OT_anahtar, KUKLA_OT_temizle, KUKLA_OT_canlilik, KUKLA_OT_sabitle, KUKLA_OT_canli, KUKLA_OT_paket,
-            KUKLA_OT_istem_kopyala, KUKLA_OT_ac, KUKLA_OT_durdur, KUKLA_OT_omni, KUKLA_OT_karsilastir)
+            KUKLA_OT_derinlik, KUKLA_OT_hareket, KUKLA_OT_anahtar, KUKLA_OT_temizle, KUKLA_OT_canlilik, KUKLA_OT_sabitle, KUKLA_OT_canli,
+            KUKLA_OT_video, KUKLA_OT_paket, KUKLA_OT_istem_kopyala, KUKLA_OT_ac, KUKLA_OT_durdur, KUKLA_OT_omni, KUKLA_OT_karsilastir)
 
 
 @bpy.app.handlers.persistent

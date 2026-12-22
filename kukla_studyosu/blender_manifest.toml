@@ -1,7 +1,7 @@
 schema_version = "1.0.0"
 
 id = "kukla_studyosu"
-version = "1.0.0"
+version = "1.1.0"
 name = "Kukla Stüdyosu"
 tagline = "Fotoğraftaki kişileri 3B mankenlerle canlandır"
 maintainer = "Kukla Stüdyosu"
@@ -12,7 +12,7 @@ platforms = ["windows-x64"]
 license = ["SPDX:GPL-3.0-or-later"]
 
 [permissions]
-files = "Fotoğraf okur; video ve istem dosyası yazar"
+files = "Fotoğraf ve video okur; video ve istem dosyası yazar"
 network = "Yalnız siz onaylarsanız fotoğrafı Google'a (Omni) gönderir"
 
 [build]

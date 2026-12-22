@@ -112,7 +112,8 @@ def kafalari_boya(foto, haric, kafalar):
 class Modeller:
     """MediaPipe görevlerini yükler; sonuçları görüntü pikseline çevrilmiş dizilerle verir."""
 
-    def __init__(self, klasor):
+    def __init__(self, klasor, video=False):
+        """video: her karede bir kişi izlenir; az yüz aranır, eller ve kalabalık pozu yüklenmez."""
         import mediapipe as mp
         from mediapipe.tasks.python import BaseOptions, vision
         self.mp = mp
@@ -127,13 +128,15 @@ class Modeller:
             secenek = getattr(vision, gorev + "Options")(base_options=temel, **ayar)
             return getattr(vision, gorev).create_from_options(secenek)
 
-        self._poz = {adet: yukle("PoseLandmarker", "pose_landmarker_heavy.task", num_poses=adet,
-                                 min_pose_detection_confidence=0.1,
-                                 min_pose_presence_confidence=0.5) for adet in (2, 4)}
-        self._yuz = yukle("FaceLandmarker", "face_landmarker.task", num_faces=12,
+        self._yuz = yukle("FaceLandmarker", "face_landmarker.task", num_faces=3 if video else 12,
                           min_face_detection_confidence=0.3, min_face_presence_confidence=0.8,
                           output_face_blendshapes=True,
                           output_facial_transformation_matrixes=True)
+        self._poz = {adet: yukle("PoseLandmarker", "pose_landmarker_heavy.task", num_poses=adet,
+                                 min_pose_detection_confidence=0.1,
+                                 min_pose_presence_confidence=0.5) for adet in ((2,) if video else (2, 4))}
+        if video:
+            return
         self._el = yukle("HandLandmarker", "hand_landmarker.task", num_hands=4,
                          min_hand_detection_confidence=0.2, min_hand_presence_confidence=0.5)
 

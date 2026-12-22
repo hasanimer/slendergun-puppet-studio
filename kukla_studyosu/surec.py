@@ -1,6 +1,7 @@
 """Uzun işleri ayrı süreçte çalıştırır; ilerlemeyi arayüze taşır, Blender'ı kilitlemez."""
 
 import os
+import shutil
 import subprocess
 import sys
 import threading
@@ -11,8 +12,8 @@ _calisan = None
 
 
 class Surec:
-    def __init__(self, ad, komut, bitince, nazik):
-        self.ad, self.bitince, self.nazik, self.oran, self.bilgi = ad, bitince, nazik, 0., ""
+    def __init__(self, ad, komut, bitince, nazik, gecici):
+        self.ad, self.bitince, self.nazik, self.gecici, self.oran, self.bilgi = ad, bitince, nazik, gecici, 0., ""
         cevre = {**os.environ, "PYTHONUTF8": "1", "PYTHONIOENCODING": "utf-8"}
         self.p = subprocess.Popen(komut, stdin=subprocess.PIPE if nazik else subprocess.DEVNULL, stdout=subprocess.PIPE,
                                   stderr=subprocess.PIPE, text=True, encoding="utf-8", errors="replace", env=cevre, creationflags=getattr(subprocess, "CREATE_NO_WINDOW", 0))
@@ -38,13 +39,14 @@ def calisan():
     return _calisan
 
 
-def baslat(ad, komut, bitince, nazik=False):
+def baslat(ad, komut, bitince, nazik=False, gecici=None):
     """bitince(kod, metin) ana iş parçacığında çağrılır; metin son hata satırı ya da sürecin bıraktığı bilgidir.
 
     nazik süreç öldürülmez: durdurma isteği ona yazılır, Blender kapanırsa işini kendi başına bitirir.
+    gecici: iş yarıda kesilirse silinecek klasör (bitince çağrılırsa silmek onun işidir).
     """
     global _calisan
-    _calisan = Surec(ad, [str(k) for k in komut], bitince, nazik)
+    _calisan = Surec(ad, [str(k) for k in komut], bitince, nazik, gecici)
     if not bpy.app.timers.is_registered(_yokla):
         bpy.app.timers.register(_yokla, first_interval=.2)
 
@@ -72,6 +74,8 @@ def birak():
     if s and not s.nazik and s.p.poll() is None:
         s.p.kill()
         s.p.wait()
+    if s and not s.nazik and s.gecici:
+        shutil.rmtree(s.gecici, ignore_errors=True)
 
 
 def _yenile():

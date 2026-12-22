@@ -96,6 +96,8 @@ def elle_olaylar(d, adim, f):
                      + [(*g, "shakes the head") for g in salinimlar(d[:, YATAY], 8, f / adim)], key=lambda g: -g[2])
     kalan = []
     for i, j, _, eylem in sallama:      # aynı anda iki eksende de sallanıyorsa güçlü olanı yazılır
+        if eylem == "nods" and np.ptp(d[i:j + 1, YATAY]) > 2 * np.ptp(d[i:j + 1, DIKEY]):
+            continue                    # baş çok dönerken biraz inip kalkıyorsa sallanma değil dönüştür
         if all(j <= a or i >= b for a, b in kalan):
             kalan.append((i, j))
             yield i, "bas", eylem
@@ -109,14 +111,18 @@ def elle_olaylar(d, adim, f):
             yon = f"towards the {'right' if yana > 0 else 'left'} side of the picture" if abs(yana) >= abs(dik) else "up" if dik > 0 else "down"
             yield i, "bas", f"turns the head about {5 * round(max(abs(yana), abs(dik)) / 5)} degrees {yon}"
     for i in yukselis(d[:, GULUS], .3, .5):
-        yield i, "yuz", "breaks into a warm smile showing the teeth"
+        if d[i, GULUS] < .45:       # zaten gülen yüzün gülümsemesi biraz oynayınca yeniden gülmüş sayılmaz
+            yield i, "yuz", "breaks into a warm smile showing the teeth"
     for i in yukselis(d[:, KAS], .4, .5):
         yield i, "yuz", "raises the eyebrows in surprise"
     for i in yukselis(d[:, AGIZ], .3, .35):
         yield i, "yuz", "opens the mouth"
     for sutun, oteki, yan in ((GOZ_L, GOZ_R, "left"), (GOZ_R, GOZ_L, "right")):
         for i in yukselis(d[:, sutun], .5, .7):
-            if d[min(i + 2, len(d) - 1), oteki] < .3:
+            bas = i + int((d[i:, sutun] > .7).argmax())
+            acilan = np.flatnonzero(d[bas:, sutun] <= .7)
+            son = bas + int(acilan[0]) if len(acilan) else len(d)
+            if son - bas > 1 and d[bas:son, oteki].mean() < .4:     # iki göz birlikte ya da bir an kapanıyorsa sıradan kırpmadır
                 yield i, "goz", f"winks with the {GOZ[yan]}"
     for y, sutun in EL.items():
         sallanan = salinimlar(d[:, sutun + 1], .025, f / adim)
@@ -136,7 +142,7 @@ def olaylar(sahne, kisiler):
     ilk, adim, cikan = kareler[0], max(1, sahne.render.fps // 12), []
     sira = lambda kare: int(np.clip(round((kare - ilk) / adim), 0, len(kareler) - 1))
     for isk, ad in kisiler:
-        d, hazir = iz[isk], manken.hareketler(isk)
+        d, hazir = iz[isk], [h for h in manken.hareketler(isk) if h[0] not in manken.VIDEO.values()]
         liste = list(hazir_olaylar(isk, d, sira, f, sahne.frame_end))
         for i, kanal, eylem in elle_olaylar(d, adim, f):
             kare = kareler[i]
@@ -148,8 +154,11 @@ def olaylar(sahne, kisiler):
 
 def salinimlar(x, fark, hiz):
     """Değerin en az üç kez üst üste gidip geldiği yerler: [(başı, sonu, genliği)]. hiz: saniyedeki ölçüm sayısı."""
-    uc, yon = [0], 0
+    uc, yon, dip, tepe = [0], 0, 0, 0
     for i in range(1, len(x)):
+        if not yon:         # ilk gidiş, o ana kadarki en alçak ya da en yüksek yerden başlar
+            dip, tepe = min(dip, i, key=x.__getitem__), max(tepe, i, key=x.__getitem__)
+            uc = [tepe if dip == i else dip]
         e = x[i] - x[uc[-1]]
         if yon and e * yon >= 0:
             uc[-1] = i

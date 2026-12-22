@@ -122,20 +122,28 @@ def _govde_yonu(L, a, b, ust, alt):
     return np.stack([sol, np.cross(yukari, sol), yukari], 1)
 
 
-def _bas_yonu(kisi, L, isin):
-    if kisi.get("yuz"):
-        C = np.array([[1., 0, 0], [0, 0, -1], [0, 1, 0]])
-        M = np.asarray(kisi["yuz"]["matris"], float).reshape(4, 4)[:3, :3]
-        u, _, vt = np.linalg.svd(M)
-        # yüz, başın ortalandığı bir kesitte çözülür: açı kameraya değil başa bakan ışına göredir
-        merkez = np.asarray(kisi["yuz"]["nokta"], float)[:, :2].mean(0)
-        return en_kisa([0, 1, 0], isin(merkez)) @ C @ (u @ vt) @ C.T, .2
+def yuz_yonu(matris):
+    """Yüz ağının matrisinden başın yönü. Yüz, başın ortalandığı bir kesitte çözülür: yön, başa bakan ışına göredir."""
+    C = np.array([[1., 0, 0], [0, 0, -1], [0, 1, 0]])
+    u, _, vt = np.linalg.svd(np.asarray(matris, float).reshape(4, 4)[:3, :3])
+    return C @ (u @ vt) @ C.T
+
+
+def poz_yonu(L):
+    """Gövde pozunun kulak ve burun noktalarından başın yönü."""
     sol = birim(L[7] - L[8])
     on = L[0] - (L[7] + L[8]) / 2
     on = birim(on - sol * (on @ sol))
     # burun kulak hizasının altında kalır: ön yön yaklaşık 12 derece yukarı kaldırılır
     R = np.stack([sol, -on, np.cross(sol, -on)], 1)
-    return R @ don([-.21, 0, 0]), .3
+    return R @ don([-.21, 0, 0])
+
+
+def _bas_yonu(kisi, L, isin):
+    if kisi.get("yuz"):
+        merkez = np.asarray(kisi["yuz"]["nokta"], float)[:, :2].mean(0)
+        return en_kisa([0, 1, 0], isin(merkez)) @ yuz_yonu(kisi["yuz"]["matris"]), .2
+    return poz_yonu(L), .3
 
 
 def coz(kisi, isk, en, boy, fov, olcek=1., tur=40):

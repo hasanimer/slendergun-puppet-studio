@@ -22,9 +22,12 @@ DENETIMLER = ("K_kok", "K_govde", "K_bas", "K_el.L", "K_el.R", "K_dirsek.L", "K_
 # Hazır hareketin hangi denetimleri oynattığı. Aynı kanaldaki yeni hareket, süren eskisini keser.
 KANAL = {"KAMERA": "bas", "EVET": "bas", "HAYIR": "bas", "SALLA_L": "kol.L", "SALLA_R": "kol.R", "GULUMSE": "yuz", "SASIR": "yuz",
          "SAKIN": "yuz", "KIRP": "goz", "TEKKIRP": "goz", "FOTO": "hepsi"}
+VIDEO = {k: f"VIDEO.{k}" for k in ("bas", "yuz", "goz")}     # videodan aktarılan hareketin kaydı; istemde adıyla anılmaz
+KANAL.update({ad: k for k, ad in VIDEO.items()})
 BAS_SALLA = {"EVET": ((1, 0, 0), 13), "HAYIR": ((0, 1, 0), 16)}
 YUZ = ("gulumseme", "dis_goster", "agiz_ac", "dudak_buz", "kas_kaldir", "kas_cat", "uzgun", "goz_kis")
 GOZ = ("goz_kapat_L", "goz_kapat_R")
+EN_COK_BAS, EN_HIZLI_BAS = math.radians(80), math.radians(600)      # boynun dönebildiği açı; saniyedeki en hızlı dönüş
 IFADE = {"GULUMSE": {**dict.fromkeys(YUZ, 0), "gulumseme": .85, "dis_goster": .55, "goz_kis": .25},
          "SASIR": {**dict.fromkeys(YUZ, 0), "kas_kaldir": 1, "agiz_ac": .45},
          "SAKIN": dict.fromkeys((*YUZ, *GOZ, "bakis_x", "bakis_y"), 0)}
@@ -252,16 +255,19 @@ def cakisanlar(isk, kanal, kare, son):
     return [h for h in hareketler(isk) if (kanal == "hepsi" or KANAL[h[0]] in (kanal, "hepsi")) and h[1] <= son and h[2] > kare]
 
 
-def yer_ac(isk, kanal, kare, son):
+def yer_ac(isk, kanal, kare, son, govde=True, video=True):
     """Yeni harekete yer açar: denetimler 'kare'deki hâlinde kalır, süren hareketlerin gerisi silinir.
 
+    govde=False: baş kanalında gövdenin anahtarlarına dokunulmaz. video=False: videodan aktarılan hareket sonradan sürer.
     Bu kareden sonra başlayıp da tümüyle silinen hareketleri döndürür.
     """
-    kesilen = cakisanlar(isk, kanal, kare, son)
-    son = max([son, *(h[2] for h in kesilen)])
+    kesilen = [h for h in cakisanlar(isk, kanal, kare, son) if video or h[0] not in VIDEO.values()]
     for fc in kanal_egrileri(isk, kanal):
-        deger = fc.evaluate(kare)
-        anahtar_sil(fc, kare, son)
+        govdede = '"K_govde"' in fc.data_path
+        if govdede and not govde:
+            continue
+        deger = fc.evaluate(kare)       # videodan aktarılan hareket gövdeyi çevirmez: onun gerisindeki gövde anahtarları kalır
+        anahtar_sil(fc, kare, max([son, *(h[2] for h in kesilen if not (govdede and h[0] in VIDEO.values()))]))
         fc.keyframe_points.insert(kare, deger)
     hareketleri_yaz(isk, [h for h in hareketler(isk) if h not in kesilen] + [[h[0], h[1], kare] for h in kesilen if h[1] < kare])
     return [h for h in kesilen if h[1] >= kare]
@@ -312,12 +318,17 @@ def bas_dondur(isk, R, gogus):
     b.rotation_quaternion = ayni_yon(q, b.rotation_quaternion)
 
 
+def goz_yeri(isk):
+    """İki gözün ortası (dünya)."""
+    return isk.matrix_world @ ((isk.pose.bones["goz.L"].head + isk.pose.bones["goz.R"].head) * .5)
+
+
 def kameraya_bak(sahne, isk, kare, sure):
     """Başı (gerekirse gövdeyi de) kameraya çevirir."""
     kare_oku(sahne, kare)
     anahtarla(isk, kare, ("K_bas", "K_govde"))
     P = isk.pose.bones
-    goz = isk.matrix_world @ (P["goz.L"].head + P["goz.R"].head) * .5
+    goz = goz_yeri(isk)
     on = (isk.matrix_world.inverted().to_3x3() @ (sahne.camera.matrix_world.translation - goz)).normalized()
     gogus = fark_oku(isk, "omurga3").to_3x3().normalized()
     kok = fark_oku(isk, "K_kok").to_3x3().normalized()
@@ -376,12 +387,15 @@ def bas_salla(sahne, isk, kare, fps, eksen, derece, tekrar=2):
     aci = [0] + [a for _ in range(tekrar) for a in ((1, -.35) if eksen[0] else (1, -1))] + [0, 0]
     son = kare + (len(aci) - 2) * adim
     if any(h[0] in BAS_SALLA for h in cakisanlar(isk, "bas", kare, son)):
-        yer_ac(isk, "bas", kare, son)
+        yer_ac(isk, "bas", kare, son, video=False)
     kare_oku(sahne, kare)
     b.keyframe_insert("rotation_quaternion", frame=kare, group="K_bas")
     egri = sorted((fc for fc in egriler(isk) if fc.data_path.endswith('"K_bas"].rotation_quaternion')), key=lambda fc: fc.array_index)
-    kareler = sorted({*range(kare, son + 1, max(1, adim // 3)), *range(kare, son + 1, adim)})
+    sik = sum(kare < p.co.x <= son for p in egri[0].keyframe_points) > (son - kare) // 2     # canlı kayıt ya da videodan
+    kareler = sorted({*range(kare, son + 1, 1 if sik else max(1, adim // 3)), *range(kare, son + 1, adim)})
     temel = [Quaternion([fc.evaluate(k) for fc in egri]).normalized() for k in kareler]
+    for fc in egri:         # arada kalan eski anahtar başı sallanmadığı yere çekip titretir
+        anahtar_sil(fc, kare, son)
     onceki = temel[0]
     for k, q in zip(kareler, temel):
         i, x = divmod((k - kare) / adim, 1)
@@ -554,6 +568,88 @@ def hareket_ekle(sahne, isk, tur, kare, sure):
         son = el_salla(sahne, isk, kare, f, tur[-1])
     yeni = [[tur, kare, son]] + [[h[0], h[1], bas_salla(sahne, isk, h[1], f, *BAS_SALLA[h[0]])] for h in yeniden]
     hareketleri_yaz(isk, hareketler(isk) + yeni)
+    return son
+
+
+def boyun_acisi(q):
+    aci = q.normalized().to_axis_angle()[1]
+    return min(aci, 2 * math.pi - aci)
+
+
+def boyun_siniri(q, sinir, onceki):
+    """Başı boynun dönebildiği açıda tutar. İstenen yön tam arkaya yaklaşınca baş bir karede öbür omza atlamasın diye
+    önceki karedeki yanında kalır."""
+    q, aci = ayni_yon(q.normalized(), Quaternion()), boyun_acisi(q)
+    if aci <= sinir:
+        return q
+    eksen = Vector(q[1:]).normalized()
+    if onceki and aci > math.radians(120) and eksen.dot(Vector(ayni_yon(onceki, Quaternion())[1:])) < 0:
+        eksen = -eksen
+    return Quaternion(eksen, sinir)
+
+
+def videodan(sahne, isk, kare, veri, aynen):
+    """Videodan okunan baş ve yüz hareketini 'kare'den başlayarak yazar, bittiği kareyi döndürür. Gövde ve kollar değişmez.
+
+    veri: yuz_izi.egriler'in çıktısı. aynen: baş kameraya göre videodaki yöne döner; değilse mankenin o anki duruşundan,
+    videodaki kişinin döndüğü kadar döner.
+    """
+    son, f = kare + len(veri["bas"]) - 1, sahne.render.fps
+    for kanal in ("bas", "yuz", "goz"):
+        for h in cakisanlar(isk, kanal, kare, son):
+            yer_ac(isk, kanal, max(kare, h[1]), h[2], govde=h[0] in ("KAMERA", "FOTO"))     # gövdeyi yalnız bu ikisi çevirir
+    kare_oku(sahne, kare)
+    b, r = isk.pose.bones["K_bas"], isk.data.bones["K_bas"].matrix_local.to_3x3()
+    q0, R = b.rotation_quaternion.normalized(), [Matrix(x) for x in veri["bas"]]
+    if aynen:
+        ters, foto = isk.matrix_world.to_3x3().normalized().inverted(), foto_uzayi(sahne.camera)
+
+        def onune():        # başın eksenlerinde, yüzü kameraya çeviren dönüş
+            isin = Matrix(cozum.en_kisa((0, 1, 0), foto.inverted() @ goz_yeri(isk)).tolist())
+            return r.inverted() @ fark_oku(isk, "omurga3").to_3x3().normalized().inverted() @ ters @ foto.to_3x3() @ isin
+
+        govdede = any(p.co.x > kare for fc in egriler(isk) if '"K_govde"' in fc.data_path or '"K_kok"' in fc.data_path
+                      for p in fc.keyframe_points)
+        on, Q = onune(), []
+        for i, x in enumerate(R):
+            if i and govdede:       # gövde de dönüyorsa baş ondan bağımsız kalsın
+                kare_oku(sahne, kare + i)
+                on = onune()
+            Q.append((on @ x @ r).to_quaternion())
+        kare_oku(sahne, kare)
+    else:
+        Q = [q0 @ (r.inverted() @ R[0].transposed() @ x @ r).to_quaternion() for x in R]
+    yumusak = lambda i, sure: (lambda u: u * u * (3 - 2 * u))(min(1, i / max(1, round(sure * f))))
+    onceki, donus, yan = q0, [], None
+    for i, q in enumerate(Q):
+        q = yan = boyun_siniri(q, max(EN_COK_BAS, boyun_acisi(q0)), yan)
+        q = q0.slerp(ayni_yon(q, q0), yumusak(i, .5)) if aynen else q
+        hiz = boyun_acisi(onceki.rotation_difference(q)) * f / EN_HIZLI_BAS
+        onceki = ayni_yon(onceki.slerp(ayni_yon(q, onceki), 1 / hiz) if hiz > 1 else q, onceki)
+        donus.append(onceki)
+    deger = {}
+    for ad, x in {**veri["yuz"], "goz_kis": np.zeros(len(R))}.items():      # önceki gülümsemenin kıstığı gözler açılsın
+        x, bas = np.asarray(x), float(b[ad])
+        if ad.startswith("bakis"):
+            sinir = 30 if ad == "bakis_x" else 20
+            x = np.clip(x if aynen else bas + x - np.median(x[:max(1, round(.5 * f))]), -sinir, sinir)
+        gecis = np.array([yumusak(i, .3) for i in range(len(x))])
+        deger[ad] = bas + (x - bas) * gecis
+    b.keyframe_insert("rotation_quaternion", frame=kare, group="K_bas")
+    kaydirac(isk, kare, **{ad: b[ad] for ad in deger})
+    yol = 'pose.bones["K_bas"]'
+    for fc in egriler(isk):
+        if fc.data_path == yol + ".rotation_quaternion":
+            x = [q[fc.array_index] for q in donus]
+        elif fc.data_path.startswith(yol + '["') and fc.data_path[len(yol) + 2:-2] in deger:
+            x = deger[fc.data_path[len(yol) + 2:-2]]
+        else:
+            continue
+        anahtar_sil(fc, kare, son)
+        for i, d in enumerate(x):
+            fc.keyframe_points.insert(kare + i, d, options={"FAST"})
+        fc.update()
+    hareketleri_yaz(isk, hareketler(isk) + [[ad, kare, son] for ad in VIDEO.values()])
     return son
 
 

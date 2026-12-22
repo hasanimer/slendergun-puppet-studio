@@ -3,7 +3,7 @@
 Fotoğraftaki kişilerin yerine 3B mankenler koyan, onları kukla gibi oynatan ve hareketi yapay zekâyla fotoğrafa aktaran Blender eklentisi.
 
 1. Fotoğrafı açarsınız; eklenti kişileri algılar ve her birine bir manken yerleştirir.
-2. Mankenleri hazır hareketlerle, halkalarla ya da fareyle canlı kaydederek oynatırsınız.
+2. Mankenleri hazır hareketlerle, halkalarla ya da fareyle canlı kaydederek oynatırsınız. Bir videodaki baş ve yüz hareketini de mankene aktarabilirsiniz.
 3. Hareketi Kling'e elle yüklersiniz ya da kendi Google Cloud hesabınızdan Gemini Omni ile üretirsiniz (ücretli).
 4. Eklenti, üstte sonuç ve altta Blender görüntüsü olan dikey bir karşılaştırma videosu hazırlar.
 
@@ -14,15 +14,27 @@ Fotoğraftaki kişilerin yerine 3B mankenler koyan, onları kukla gibi oynatan v
 
 ## Kurulum
 
-1. [Sürümler](../../releases) sayfasından `kukla_studyosu-1.0.0.zip` dosyasını indirin.
+1. [Sürümler](../../releases) sayfasından `kukla_studyosu-1.1.0.zip` dosyasını indirin.
 2. Dosyayı Blender penceresinin üstüne sürükleyip bırakın ve onaylayın.
 3. 3B görünümde `N` tuşuna basın, sağdaki **Kukla** sekmesine tıklayın.
 
 Kullanım, Google Cloud ayarı ve bilinen sınırlar: [kullanım kılavuzu](kukla_studyosu/BENIOKU.md).
 
+## Videodan hareket aktarma
+
+Hareketi elle canlandırmak yerine kendiniz oynayıp telefonla ya da web kamerasıyla çekebilirsiniz.
+
+1. Mankeni seçin ve zaman çizgisinde hareketin başlayacağı kareye gelin.
+2. *Videodan aktar* düğmesine basıp videoyu seçin.
+3. Manken videodaki kişinin baş dönüşünü, gülümsemesini, ağzını, kaşlarını, göz kırpmasını ve bakışını yapar.
+
+- Gövde, kollar ve eller aktarılmaz; onlar için hazır hareketleri ve *Canlı kayıt*'ı kullanın.
+- Videoda birden çok kişi varsa yüzü en büyük görünen kişi izlenir.
+- Baş yaklaşık 45 dereceden fazla dönünce yön tahminle bulunur, yüz ifadesi okunmaz.
+
 ## Gizlilik
 
-Kişi algılama bilgisayarınızda çalışır. Fotoğraf yalnız *Omni ile üret* düğmesini onaylarsanız Google'a gönderilir. Gerçek kişilerin görüntüsünü kullanmak için izninizin olduğundan emin olun.
+Kişi algılama ve videodan hareket okuma bilgisayarınızda çalışır. Fotoğraf yalnız *Omni ile üret* düğmesini onaylarsanız Google'a gönderilir; hareket aldığınız video hiçbir yere gönderilmez. Gerçek kişilerin görüntüsünü kullanmak için izninizin olduğundan emin olun.
 
 ## Geliştirme
 

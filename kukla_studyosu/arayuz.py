@@ -101,7 +101,9 @@ class KUKLA_PT_hareket(Panel, bpy.types.Panel):
             o.ad, o.halka = isk.name, ad
         if kemik and kemik.name in ("K_bas", "K_govde"):
             k.label(text="Çevirmek: R, R    Yana yatırmak: R", icon="INFO")
-        k.operator("kukla.canli", icon="REC")
+        s = k.row(align=True)
+        s.operator("kukla.canli", icon="REC")
+        s.operator("kukla.video", icon="FILE_MOVIE")
         s = k.row(align=True)
         for yan, metin in (("R", "Sağ eli sabitle"), ("L", "Sol eli sabitle")):
             s.operator("kukla.sabitle", text=metin, icon="PINNED" if isk.pose.bones["K_el." + yan]["sabit"] > .5 else "UNPINNED").yan = yan

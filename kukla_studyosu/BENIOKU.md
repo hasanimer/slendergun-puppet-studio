@@ -4,7 +4,7 @@ Fotoğraftaki kişilerin yerine 3B mankenler koyan, onları kukla gibi oynatan v
 
 ## Kurulum
 
-1. Blender'ı açın, `kukla_studyosu-1.0.0.zip` dosyasını Blender penceresinin üstüne sürükleyip bırakın ve onaylayın.
+1. Blender'ı açın, `kukla_studyosu-1.1.0.zip` dosyasını Blender penceresinin üstüne sürükleyip bırakın ve onaylayın.
 2. 3B görünümde `N` tuşuna basın, sağdaki **Kukla** sekmesine tıklayın.
 
 Eklenti kişi algılama kitaplığını kendi klasörüne açar. Blender'ın Python'una ve bilgisayardaki Python'a dokunmaz.
@@ -26,8 +26,20 @@ Eklenti kişi algılama kitaplığını kendi klasörüne açar. Blender'ın Pyt
 - Halkalarda ve yüz kaydıraçlarında yaptığınız değişiklik bulunduğunuz kareye kendiliğinden kaydedilir (Blender'ın otomatik kayıt düğmesi açılır). *Duruşu kaydet* bütün duruşu parmaklarla birlikte o kareye sabitler.
 - Aynı yere yeni bir hareket eklerseniz sürmekte olan eskisi orada kesilir, daha sonra başlayanlar kalır.
 - *Canlı kayıt*: seçili halkayı fareyle oynatırsınız, hareketiniz kaydedilir. Tıklama bitirir, `Esc` vazgeçer.
+- *Videodan aktar*: bir videodaki kişinin baş ve yüz hareketini seçili mankene verir. Ayrıntısı aşağıda.
 - *Eli sabitle*: gövde oynarken el masada ya da birinin omzunda kalır.
 - *Canlılık ekle*: hafif nefes ve göz kırpma.
+
+*Videodan aktarma.* Hareketi telefonla ya da web kamerasıyla kendiniz oynayıp çekebilirsiniz. Mankeni seçin, hareketin başlayacağı kareye gelin, *Videodan aktar*'a basıp videoyu seçin. 5 saniyelik video yaklaşık 15 saniyede okunur.
+
+- Baş dönüşü, gülümseme, ağız, kaşlar, göz kırpma ve bakış aktarılır. Gövde, kollar ve eller aktarılmaz.
+- O aralıktaki eski baş ve yüz hareketlerinin yerine geçer. Video sahneden uzunsa sahnenin sonunda kesilir.
+- Dosya penceresinin sağındaki seçenekler:
+  - *Videoda başlangıç*: videonun başındaki istemediğiniz saniyeleri atlar.
+  - *Şimdiki duruştan*: manken bulunduğu duruştan başlar, siz ne kadar dönerseniz o kadar döner. *Videodaki gibi*: siz kameraya bakınca manken de kameraya bakar.
+  - *Sağı solu çevir*: manken ters yana dönüyorsa açın.
+- Aktarılan hareketin her karesi ayrı kaydedilir: halkayı çevirirseniz yalnız o kare değişir. Bir yerden sonrasını değiştirmek için o karede hazır bir hareket ekleyin ya da *Canlı kayıt* kullanın.
+- En iyi sonuç için videoda tek kişi olsun, yüz yakından ve aydınlık görünsün. Birden çok kişi varsa yüzü en büyük görünen izlenir. Baş iyice yana dönünce (yaklaşık 45 dereceden sonra) dönüş tahminle bulunur, ifade okunmaz.
 
 Görünüm kayar da fotoğraf kaybolursa 1. bölümdeki *Fotoğraf görünümüne dön* düğmesine basın.
 
@@ -56,7 +68,7 @@ Her üretimden önce tahmini ücret gösterilir ve onayınız istenir. 5 saniyel
 - Kişi elinde bir şey tutuyorsa o eli sallatmayın; tuttuğu şey bozulabilir. Baş ve yüz hareketleri daha güvenlidir.
 - Omni yalnız 16:9 ve 9:16 üretir. Başka orandaki fotoğraflar siyah kenarla gönderilir, sonuçta kenarlar kırpılır.
 - Google, tanınmış kişileri ya da çocukları gösteren fotoğrafları reddedebilir.
-- Kişi algılama bilgisayarınızda çalışır ve internete çıkamaz; içindeki kitaplığın Google'a kullanım istatistiği göndermesi engellenmiştir. Fotoğrafınız yalnız *Omni ile üret*'i onaylarsanız gönderilir.
-- Fotoğraftaki gerçek kişilerin görüntüsünü kullanmak için izninizin olduğundan emin olun.
+- Kişi algılama ve videodan aktarma bilgisayarınızda çalışır ve internete çıkamaz; içindeki kitaplığın Google'a kullanım istatistiği göndermesi engellenmiştir. Fotoğrafınız yalnız *Omni ile üret*'i onaylarsanız gönderilir. Hareket aldığınız video hiçbir yere gönderilmez.
+- Fotoğraftaki ve videodaki gerçek kişilerin görüntüsünü kullanmak için izninizin olduğundan emin olun.
 
 Kullanılan açık kaynaklı parçalar ve lisansları `lisanslar` klasöründedir.
