@@ -1,3 +1,5 @@
+**Türkçe** | [English](README.en.md)
+
 # Kukla Stüdyosu
 
 Fotoğraftaki kişilerin yerine 3B mankenler koyan, onları kukla gibi oynatan ve hareketi yapay zekâyla fotoğrafa aktaran Blender eklentisi.
