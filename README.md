@@ -4,6 +4,10 @@
 
 Fotoğraftaki kişilerin yerine 3B mankenler koyan, onları kukla gibi oynatan ve hareketi yapay zekâyla fotoğrafa aktaran Blender eklentisi.
 
+[![Önce fotoğraf, ortada Blender'daki manken, sağda hareketli sonuç](gorsel/once-sonra.webp)](gorsel/once-sonra.mp4)
+
+*Solda yapay zekâ ile üretilmiş fotoğraf, ortada Blender'daki manken, sağda Gemini Omni'nin sonucu.*
+
 1. Fotoğrafı açarsınız; eklenti kişileri algılar ve her birine bir manken yerleştirir.
 2. Mankenleri hazır hareketlerle, halkalarla ya da fareyle canlı kaydederek oynatırsınız. Bir videodaki baş ve yüz hareketini de mankene aktarabilirsiniz.
 3. Hareketi Kling'e elle yüklersiniz ya da kendi Google Cloud hesabınızdan Gemini Omni ile üretirsiniz (ücretli).

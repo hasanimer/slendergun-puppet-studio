@@ -4,6 +4,10 @@
 
 A Blender add-on that puts a 3D mannequin in place of each person in a photo, lets you animate them like puppets, and uses an AI video generator to apply that motion to the photo.
 
+[![The photo before, the mannequin in Blender, and the animated result](gorsel/once-sonra.webp)](gorsel/once-sonra.mp4)
+
+*Left: an AI-generated photo. Middle: the mannequin in Blender. Right: the Gemini Omni result.*
+
 1. Open a photo. The add-on detects the people and places a mannequin over each one.
 2. Animate the mannequins with ready-made motions, with control rings, or by recording your mouse live. You can also transfer head and face motion from a video.
 3. Upload the motion to Kling yourself, or generate the video with Gemini Omni through your own Google Cloud account (paid).
