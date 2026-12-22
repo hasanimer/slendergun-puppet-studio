@@ -1,0 +1,42 @@
+# Kukla Stüdyosu
+
+Fotoğraftaki kişilerin yerine 3B mankenler koyan, onları kukla gibi oynatan ve hareketi yapay zekâyla fotoğrafa aktaran Blender eklentisi.
+
+1. Fotoğrafı açarsınız; eklenti kişileri algılar ve her birine bir manken yerleştirir.
+2. Mankenleri hazır hareketlerle, halkalarla ya da fareyle canlı kaydederek oynatırsınız.
+3. Hareketi Kling'e elle yüklersiniz ya da kendi Google Cloud hesabınızdan Gemini Omni ile üretirsiniz (ücretli).
+4. Eklenti, üstte sonuç ve altta Blender görüntüsü olan dikey bir karşılaştırma videosu hazırlar.
+
+## Gerekenler
+
+- Windows (64 bit)
+- Blender 5.3 veya sonrası
+
+## Kurulum
+
+1. [Sürümler](../../releases) sayfasından `kukla_studyosu-1.0.0.zip` dosyasını indirin.
+2. Dosyayı Blender penceresinin üstüne sürükleyip bırakın ve onaylayın.
+3. 3B görünümde `N` tuşuna basın, sağdaki **Kukla** sekmesine tıklayın.
+
+Kullanım, Google Cloud ayarı ve bilinen sınırlar: [kullanım kılavuzu](kukla_studyosu/BENIOKU.md).
+
+## Gizlilik
+
+Kişi algılama bilgisayarınızda çalışır. Fotoğraf yalnız *Omni ile üret* düğmesini onaylarsanız Google'a gönderilir. Gerçek kişilerin görüntüsünü kullanmak için izninizin olduğundan emin olun.
+
+## Geliştirme
+
+| Yol | İçerik |
+|---|---|
+| `kukla_studyosu/` | Eklentinin kaynağı, modeller ve kitaplıklar |
+| `yapim/varlik_uret.py` | `varlik/kukla.blend` mankenini [Google GNM](https://github.com/google/GNM) verisinden üretir |
+
+Kurulum dosyasını derlemek için:
+
+```
+blender --command extension build --source-dir kukla_studyosu
+```
+
+## Lisans
+
+Eklentinin kodu [GPL-3.0-or-later](LICENSE) lisanslıdır. İçindeki GNM, MediaPipe, Abseil, FlatBuffers ve Syne parçalarının lisansları [burada](kukla_studyosu/lisanslar/BILDIRIM.md).

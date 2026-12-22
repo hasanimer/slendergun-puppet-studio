@@ -1,0 +1,9 @@
+# Derlenen kurulum dosyası; sürümler (Releases) bölümünde durur
+*.zip
+
+# Deneme çıktıları; gerçek kişilerin görüntülerini içerebilir
+deneme_sonucu/
+
+__pycache__/
+*.pyc
+*.blend1

@@ -1,0 +1,19 @@
+schema_version = "1.0.0"
+
+id = "kukla_studyosu"
+version = "1.0.0"
+name = "Kukla Stüdyosu"
+tagline = "Fotoğraftaki kişileri 3B mankenlerle canlandır"
+maintainer = "Kukla Stüdyosu"
+type = "add-on"
+tags = ["Animation", "Rigging", "Camera"]
+blender_version_min = "5.3.0"
+platforms = ["windows-x64"]
+license = ["SPDX:GPL-3.0-or-later"]
+
+[permissions]
+files = "Fotoğraf okur; video ve istem dosyası yazar"
+network = "Yalnız siz onaylarsanız fotoğrafı Google'a (Omni) gönderir"
+
+[build]
+paths_exclude_pattern = ["__pycache__/", "*.pyc"]
