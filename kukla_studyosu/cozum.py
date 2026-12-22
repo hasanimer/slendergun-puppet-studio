@@ -1,3 +1,6 @@
+# SPDX-FileCopyrightText: 2026 hasanimer
+# SPDX-License-Identifier: GPL-3.0-or-later
+
 """Fotoğrafta bulunan kişiye manken iskeletini oturtan çözücü (yalnız numpy, bpy yok).
 
 Dünya eksenleri: X sağ, Y kameradan uzağa, Z yukarı; kamera başlangıçta ve +Y'ye bakar.

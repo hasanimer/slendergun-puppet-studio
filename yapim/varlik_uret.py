@@ -1,3 +1,6 @@
+# SPDX-FileCopyrightText: 2026 hasanimer
+# SPDX-License-Identifier: GPL-3.0-or-later
+
 """Google GNM v4 verisinden (Apache 2.0) kukla.blend varlığını üretir. Yalnız geliştirme sırasında çalışır.
 
 blender -b --factory-startup --python varlik_uret.py -- gnm_body.npz gnm_openxr_head.npz kukla.blend

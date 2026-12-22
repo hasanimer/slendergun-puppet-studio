@@ -51,4 +51,4 @@ blender --command extension build --source-dir kukla_studyosu
 
 ## Lisans
 
-Eklentinin kodu [GPL-3.0-or-later](LICENSE) lisanslıdır. İçindeki GNM, MediaPipe, Abseil, FlatBuffers ve Syne parçalarının lisansları [burada](kukla_studyosu/lisanslar/BILDIRIM.md).
+Telif hakkı © 2026 hasanimer. Eklentinin kodu [GPL-3.0-or-later](LICENSE) lisanslıdır. İçindeki GNM, MediaPipe, Abseil, FlatBuffers ve Syne parçalarının lisansları [burada](kukla_studyosu/lisanslar/BILDIRIM.md).

@@ -1,3 +1,6 @@
+# SPDX-FileCopyrightText: 2026 hasanimer
+# SPDX-License-Identifier: GPL-3.0-or-later
+
 """Ayarlar ve düğmelerin yaptığı işler."""
 
 import json

@@ -1,3 +1,6 @@
+# SPDX-FileCopyrightText: 2026 hasanimer
+# SPDX-License-Identifier: GPL-3.0-or-later
+
 """Mankenin sahneye eklenmesi, fotoğraftaki kişiye oturtulması ve hazır hareketler."""
 
 import json

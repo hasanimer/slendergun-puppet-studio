@@ -1,3 +1,6 @@
+# SPDX-FileCopyrightText: 2026 hasanimer
+# SPDX-License-Identifier: GPL-3.0-or-later
+
 """Arka plan Blender'ında çalışır: Omni sonucunun siyah kenarlarını atar, videoyu fotoğrafın oranına döndürür.
 
 blender -b --factory-startup --python kirp_islem.py -- ham.mp4 cikti.mp4 TUVAL_EN TUVAL_BOY RESIM_EN RESIM_BOY

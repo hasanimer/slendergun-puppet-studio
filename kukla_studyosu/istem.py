@@ -1,3 +1,6 @@
+# SPDX-FileCopyrightText: 2026 hasanimer
+# SPDX-License-Identifier: GPL-3.0-or-later
+
 """Mankenlerin hareketlerinden Kling ve Omni için İngilizce istem metni üretir."""
 
 import math

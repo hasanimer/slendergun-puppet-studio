@@ -1,3 +1,6 @@
+# SPDX-FileCopyrightText: 2026 hasanimer
+# SPDX-License-Identifier: GPL-3.0-or-later
+
 """Uzun işleri ayrı süreçte çalıştırır; ilerlemeyi arayüze taşır, Blender'ı kilitlemez."""
 
 import os

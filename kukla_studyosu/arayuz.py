@@ -1,3 +1,6 @@
+# SPDX-FileCopyrightText: 2026 hasanimer
+# SPDX-License-Identifier: GPL-3.0-or-later
+
 """3B görünümün yan panelindeki "Kukla" sekmesi."""
 
 from pathlib import Path

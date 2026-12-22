@@ -1,3 +1,6 @@
+# SPDX-FileCopyrightText: 2026 hasanimer
+# SPDX-License-Identifier: GPL-3.0-or-later
+
 """Arka plan Blender'ında çalışır: sahnenin temiz (halkasız, telsiz) hareket videosunu çizer.
 
 blender -b kopya.blend --python ciz_islem.py -- cikti.mp4 [TUVAL_EN TUVAL_BOY RESIM_EN RESIM_BOY]

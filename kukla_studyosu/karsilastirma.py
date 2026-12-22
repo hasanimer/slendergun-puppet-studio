@@ -1,3 +1,6 @@
+# SPDX-FileCopyrightText: 2026 hasanimer
+# SPDX-License-Identifier: GPL-3.0-or-later
+
 """Karşılaştırma videosu: üstte yapay zekâ sonucu, altta Blender sahnesi.
 
 Arka plandaki ayrı bir Blender sürecinde çalışır:

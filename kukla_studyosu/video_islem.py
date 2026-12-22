@@ -1,3 +1,6 @@
+# SPDX-FileCopyrightText: 2026 hasanimer
+# SPDX-License-Identifier: GPL-3.0-or-later
+
 """Arka plan Blender'ında çalışır: bir videodaki kişinin baş yönünü ve yüz ifadesini okuyup sahnenin kare hızına çevirir.
 
 blender -b --factory-startup --python video_islem.py -- --girdi video.mp4 --cikti yuz.json --modeller klasör --paket klasör

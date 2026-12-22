@@ -1,3 +1,6 @@
+# SPDX-FileCopyrightText: 2026 hasanimer
+# SPDX-License-Identifier: GPL-3.0-or-later
+
 """Fotoğraftaki kişilerin gövde, yüz ve el noktalarını bulan bağımsız komut satırı aracı.
 
 Blender'ın python.exe'siyle ayrı bir süreç olarak çalışır; böylece MediaPipe çökerse

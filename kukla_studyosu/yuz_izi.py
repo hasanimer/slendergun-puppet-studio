@@ -1,3 +1,6 @@
+# SPDX-FileCopyrightText: 2026 hasanimer
+# SPDX-License-Identifier: GPL-3.0-or-later
+
 """Videodan kare kare okunan baş yönü ve yüz ifadesini düzgün eğrilere çevirir (yalnız numpy, bpy yok).
 
 Yüz ağı baş yaklaşık 45 dereceden çok dönünce kopar: önce doygunlaşır, sonra birkaç karede rastgele yönler verir.

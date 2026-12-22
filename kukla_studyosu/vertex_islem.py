@@ -1,3 +1,6 @@
+# SPDX-FileCopyrightText: 2026 hasanimer
+# SPDX-License-Identifier: GPL-3.0-or-later
+
 """Google Cloud'daki (Vertex AI) Gemini Omni modeline hareket videosunu ve fotoğrafı gönderir, sonucu indirir.
 
 Ayrı süreçte, Blender'ın python.exe'siyle çalışır; bpy kullanmaz:
