@@ -4,8 +4,10 @@ Fotoğraftaki kişilerin yerine 3B mankenler koyan, onları kukla gibi oynatan v
 
 ## Kurulum
 
-1. Blender'ı açın, `kukla_studyosu-1.1.0.zip` dosyasını Blender penceresinin üstüne sürükleyip bırakın ve onaylayın.
+1. Blender'ı açın, `kukla_studyosu-1.2.0.zip` dosyasını Blender penceresinin üstüne sürükleyip bırakın ve onaylayın.
 2. 3B görünümde `N` tuşuna basın, sağdaki **Kukla** sekmesine tıklayın.
+
+Arayüz Türkçe ve İngilizcedir. Blender ya da Windows Türkçeyse Türkçe, değilse İngilizce açılır. Dili *1. Fotoğraf* başlığının sağındaki **TR** / **EN** menüsünden değiştirebilirsiniz; süren bir iş varsa dil o bitince değişir. Önceden yerleştirilmiş mankenlerin adı değişmez.
 
 Eklenti kişi algılama kitaplığını kendi klasörüne açar. Blender'ın Python'una ve bilgisayardaki Python'a dokunmaz.
 

@@ -11,6 +11,8 @@ import threading
 
 import bpy
 
+from .ceviri import T
+
 _calisan = None
 
 
@@ -59,7 +61,7 @@ def durdur():
     global _calisan
     s = _calisan
     if s and s.nazik:       # tam bu sırada bitmişse sonucu _yokla işler
-        s.ad = "İptal ediliyor"
+        s.ad = T("İptal ediliyor")
         try:
             s.p.stdin.write("DUR\n")
             s.p.stdin.flush()

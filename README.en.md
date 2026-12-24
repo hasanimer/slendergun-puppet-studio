@@ -13,7 +13,7 @@ A Blender add-on that puts a 3D mannequin in place of each person in a photo, le
 3. Upload the motion to Kling yourself, or generate the video with Gemini Omni through your own Google Cloud account (paid).
 4. The add-on makes a vertical comparison video with the result on top and the Blender view below.
 
-> **The interface is in Turkish only.** In Blender the add-on appears under its Turkish name, *Kukla Stüdyosu*. This page gives the Turkish button names with their English meaning.
+> **Interface language:** English and Turkish. The add-on uses Turkish if Blender or Windows is in Turkish, and English otherwise. To change it, use the **EN** / **TR** menu in the header of the first panel section. Blender's add-on list shows the Turkish name, *Kukla Stüdyosu*.
 
 ## Requirements
 
@@ -22,55 +22,55 @@ A Blender add-on that puts a 3D mannequin in place of each person in a photo, le
 
 ## Installation
 
-1. Download `kukla_studyosu-1.1.0.zip` from the [Releases](../../releases) page.
+1. Download `kukla_studyosu-1.2.0.zip` from the [Releases](../../releases) page.
 2. Drag the file onto the Blender window, drop it and confirm.
-3. Press `N` in the 3D viewport and click the **Kukla** tab on the right.
+3. Press `N` in the 3D viewport and click the **Puppet** tab (**Kukla** in Turkish) on the right.
 
 ## Usage
 
 The panel has five sections, used from top to bottom.
 
-### 1. Fotoğraf (Photo)
+### 1. Photo
 
-Open your photo with *Fotoğraf seç* (Choose photo) and set the length, *Süre (sn)*, to between 3 and 10 seconds.
+Open your photo with *Choose Photo* and set *Length (s)* to between 3 and 10 seconds.
 
-### 2. Kişiler (People)
+### 2. People
 
 | Button | What it does |
 |---|---|
-| *Kişileri algıla* | Detects people and places a mannequin over each one |
-| *Elle ekle* | Adds a mannequin by hand for a person who was missed |
-| *Taşı* | Moves the mannequin with the mouse; click to place it, `Esc` to cancel |
-| *Öne* / *Arkaya* | Brings the mannequin forward or sends it back |
-| *Boy*, *Baş boyu*, *Kadın beden*, *Kilo* | Height, head size, female build, weight |
+| *Detect People* | Detects people and places a mannequin over each one |
+| *Add by Hand* | Adds a mannequin by hand for a person who was missed |
+| *Move* | Moves the mannequin with the mouse; click to place it, `Esc` to cancel |
+| *Forward* / *Back* | Brings the mannequin forward or sends it back |
+| *Height*, *Head*, *Female Build*, *Weight* | Make the mannequin look more like the person in the photo |
 
-A short English description in the *Tanım* (Description) box, such as "red hat", helps the AI tell people apart.
+A short English description in the box next to each person, such as "red hat", helps the AI tell people apart.
 
-### 3. Hareket (Motion)
+### 3. Motion
 
 Go to a frame on the timeline and press a motion button. The motion starts at that frame.
 
 | Button | Motion |
 |---|---|
-| *Kameraya bak* | Look at the camera |
-| *Gülümse* | Smile |
-| *Sağ el salla* / *Sol el salla* | Wave the right / left hand |
-| *Evet* / *Hayır* | Nod / shake the head |
-| *Göz kırp* / *Tek göz kırp* | Blink / wink |
-| *Şaşır* | Look surprised |
-| *Yüzü gevşet* | Relax the face |
-| *Fotoğraf duruşu* | Return to the pose in the photo |
-| *Canlılık ekle* | Add light breathing and blinking |
+| *Look at Camera* | Turn the head, and the body if needed, towards the camera |
+| *Smile* | Smile with the teeth showing |
+| *Wave Right* / *Wave Left* | Wave the person's own right / left hand |
+| *Nod Yes* / *Shake No* | Nod / shake the head |
+| *Blink* / *Wink* | Close and open both eyes / the left eye |
+| *Surprise* | Raise the eyebrows and open the mouth a little |
+| *Relax Face* | Reset the facial expression |
+| *Photo Pose* | Return to the pose in the photo |
+| *Add Liveliness* | Add light breathing and blinking |
 
 - **Rings:** click the head or body ring, press `R` twice and move the mouse to turn it, or press `R` once to tilt it. Changes are saved to the current frame.
-- ***Canlı kayıt* (Live recording):** move the selected ring with the mouse and your movement is recorded.
-- ***Videodan aktar* (Transfer from video):** see below.
+- ***Live Recording*:** move the selected ring with the mouse and your movement is recorded.
+- ***From Video*:** see below.
 
-### 4. Yapay zekâ videosu (AI video)
+### 4. AI video
 
-**Kling, manual upload.** *Kling paketini hazırla* (Prepare Kling package) writes three files: the photo, `hareket.mp4` (the motion) and `istem.txt` (the prompt). Upload them to your own account at kling.ai. Use Motion Control for a photo of one person and Omni (multi-reference) for several people.
+**Kling, manual upload.** *Prepare Kling Package* writes three files: the photo, `hareket.mp4` (the motion) and `istem.txt` (the prompt). Upload them to your own account at kling.ai. Use Motion Control for a photo of one person and Omni (multi-reference) for several people.
 
-**Google Omni, paid.** *Omni ile üret* (Generate with Omni) sends the photo, the mannequin video and the prompt to Google and downloads the result next to your photo. Set it up once:
+**Google Omni, paid.** *Generate with Omni (Paid)* sends the photo, the mannequin video and the prompt to Google and downloads the result next to your photo. Set it up once:
 
 1. Install the Google Cloud CLI and sign in with `gcloud auth login`.
 2. Enable the *Vertex AI API* in a project that has billing turned on.
@@ -78,28 +78,28 @@ Go to a frame on the timeline and press a motion button. The motion starts at th
 
 The add-on shows the estimated price and asks for your approval before every generation. A 5-second 720p video costs about $0.39 (December 2026 list price, before tax).
 
-### 5. Karşılaştırma videosu (Comparison video)
+### 5. Comparison video
 
-Pick the video you downloaded from Kling, or press *Omni videosuyla birleştir* (Combine with the Omni video).
+Pick the video you downloaded from Kling, or press *Combine with Omni Video*.
 
 ## Transferring motion from a video
 
 Instead of animating by hand, you can act out the motion yourself and film it with a phone or webcam.
 
 1. Select a mannequin and go to the frame where the motion should start.
-2. Press *Videodan aktar* and choose the video.
+2. Press *From Video* and choose the video.
 3. The mannequin copies the head turns, smile, mouth, eyebrows, blinks and gaze of the person in the video.
 
 Options in the file window:
 
 | Option | Meaning |
 |---|---|
-| *Videoda başlangıç (sn)* | Skip this many seconds at the start of the video |
-| *Şimdiki duruştan* | Start from the mannequin's current pose and turn as much as you turn |
-| *Videodaki gibi* | Look at the camera whenever you look at the camera |
-| *Sağı solu çevir* | Swap left and right |
+| *Start in Video (s)* | Skip this many seconds at the start of the video |
+| *From Current Pose* | Start from the mannequin's current pose and turn as much as you turn |
+| *As in the Video* | Look at the camera whenever you look at the camera |
+| *Swap Left and Right* | Turn this on if the mannequin turns the wrong way |
 
-- The body, arms and hands are not transferred. Use the ready-made motions and *Canlı kayıt* for those.
+- The body, arms and hands are not transferred. Use the ready-made motions and *Live Recording* for those.
 - If the video shows several people, the one with the largest face is followed.
 - Beyond a head turn of about 45 degrees, the direction is estimated and the facial expression is not read.
 
@@ -114,7 +114,7 @@ The full guide is in Turkish: [BENIOKU.md](kukla_studyosu/BENIOKU.md).
 
 ## Privacy
 
-People are detected and videos are read on your own computer. Your photo is sent to Google only if you approve *Omni ile üret*. The video you take motion from is never sent anywhere. Make sure you have permission to use images of real people.
+People are detected and videos are read on your own computer. Your photo is sent to Google only if you approve *Generate with Omni*. The video you take motion from is never sent anywhere. Make sure you have permission to use images of real people.
 
 ## Development
 

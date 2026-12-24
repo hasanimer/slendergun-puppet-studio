@@ -18,9 +18,11 @@ Fotoğraftaki kişilerin yerine 3B mankenler koyan, onları kukla gibi oynatan v
 - Windows (64 bit)
 - Blender 5.3 veya sonrası
 
+Arayüz Türkçe ve İngilizcedir. Blender ya da Windows Türkçeyse Türkçe açılır; dili ilk bölümün başlığındaki **TR** / **EN** menüsünden değiştirebilirsiniz.
+
 ## Kurulum
 
-1. [Sürümler](../../releases) sayfasından `kukla_studyosu-1.1.0.zip` dosyasını indirin.
+1. [Sürümler](../../releases) sayfasından `kukla_studyosu-1.2.0.zip` dosyasını indirin.
 2. Dosyayı Blender penceresinin üstüne sürükleyip bırakın ve onaylayın.
 3. 3B görünümde `N` tuşuna basın, sağdaki **Kukla** sekmesine tıklayın.
 

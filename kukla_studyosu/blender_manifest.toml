@@ -1,9 +1,9 @@
 schema_version = "1.0.0"
 
 id = "kukla_studyosu"
-version = "1.1.0"
+version = "1.2.0"
 name = "Kukla Stüdyosu"
-tagline = "Fotoğraftaki kişileri 3B mankenlerle canlandır"
+tagline = "Fotoğraftaki kişileri canlandır / Animate people in a photo"
 maintainer = "Kukla Stüdyosu"
 type = "add-on"
 tags = ["Animation", "Rigging", "Camera"]
@@ -13,8 +13,8 @@ license = ["SPDX:GPL-3.0-or-later"]
 copyright = ["2026 hasanimer"]
 
 [permissions]
-files = "Fotoğraf ve video okur; video ve istem dosyası yazar"
-network = "Yalnız siz onaylarsanız fotoğrafı Google'a (Omni) gönderir"
+files = "Foto/video okur, video yazar / Reads photos, writes videos"
+network = "Onayınızla fotoğrafı Google'a yollar / Photo to Google if you OK"
 
 [build]
 paths_exclude_pattern = ["__pycache__/", "*.pyc"]
